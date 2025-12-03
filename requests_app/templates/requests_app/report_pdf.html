@@ -1,0 +1,81 @@
+{% load static %}
+{% load static report_extras %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Отчёт</title>
+
+  <style>
+    @page { size:A4; margin:1.5cm; }
+    body  { font-family:"DejaVu Sans", sans-serif; font-size:12px; }
+
+    .frame { position:fixed; inset:0; border:1px solid #000; }
+
+    table.meta { width:100%; text-align:center; margin-bottom:15px; }
+    table.meta td { border:none; }
+    .title   { font-weight:bold; font-size:18px; }
+    .subtitle{ font-weight:bold; font-size:14px; }
+
+    table.data {
+      width:100%; border-collapse:collapse; margin-bottom:10px;
+    }
+    table.data, table.data th, table.data td { border:1px solid #000; }
+    table.data th { background:#f2f2f2; }
+
+    .total-row td { font-weight:bold; }
+
+    .sign  { margin-top:25px; }
+    .sign td:first-child { width:60%; }
+  </style>
+</head>
+<body>
+
+<div class="frame"></div>
+
+<table class="meta">
+  <tr>
+    <td style="width:25%; text-align:left;">
+      <img src="{% static 'img/logo.png' %}" style="height:45px;">
+    </td>
+    <td class="title">Отчёт по заявкам</td>
+    <td></td>
+  </tr>
+</table>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:8%">№</th>
+      <th>Заявитель</th>
+      <th>Тип заявки</th>
+      <th>Статус</th>
+      <th style="width:18%">Количество</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td style="text-align:center">{{ r.num }}</td>
+        <td>{{ r.declarant }}</td>
+        <td>{{ r.rtype }}</td>
+        <td>{{ r.status }}</td>
+        <td style="text-align:center">{{ r.cnt }}</td>
+      </tr>
+    {% endfor %}
+      <tr class="total-row">
+        <td colspan="3" style="text-align:right">Всего:</td>
+        <td style="text-align:center">{{ rows|sum_col:'cnt' }}</td>
+      </tr>
+  </tbody>
+</table>
+
+<table class="sign">
+  <tr>
+    <td><strong>Сотрудник:</strong> {{ employee.full_name }}</td>
+    <td><strong>Дата:</strong> {{ report_date|date:"d.m.Y" }}</td>
+  </tr>
+</table>
+
+</body>
+</html>

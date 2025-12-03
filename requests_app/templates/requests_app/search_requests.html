@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Поиск заявок</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <style>
+        tr[data-href]       { cursor:pointer; }
+        tr[data-href]:hover { background:#f8f9fa; }
+        th a                { text-decoration:none; color:inherit; }
+        th a:hover          { text-decoration:underline; }
+    </style>
+</head>
+<body class="container py-4">
+
+<h4 class="mb-3">Поиск заявок</h4>
+
+<form class="input-group mb-3" method="get">
+    <input class="form-control" type="text" name="q"
+           placeholder="№, статус, тип…" value="{{ q }}">
+    <button class="btn btn-outline-secondary" type="submit">Поиск</button>
+</form>
+
+<table class="table table-sm table-bordered align-middle">
+    <thead class="table-light text-center">
+        {# ───── заголовки с сортировкой ───── #}
+        {% for col, label in header_cols %}
+            {% if order == col and dir == "asc" %}
+                {% with new_dir="desc" arrow="▲" %}{% endwith %}
+            {% elif order == col and dir == "desc" %}
+                {% with new_dir="asc"  arrow="▼" %}{% endwith %}
+            {% else %}
+                {% with new_dir="asc"  arrow=""  %}{% endwith %}
+            {% endif %}
+
+            <th>
+                <a href="?{% if q %}q={{ q|urlencode }}&amp;{% endif %}
+                         order={{ col }}&amp;dir={{ new_dir }}">
+                    {{ label }} {{ arrow }}
+                </a>
+            </th>
+        {% endfor %}
+        <th>Тип</th>
+    </thead>
+
+    <tbody>
+        {% for o in objects %}
+            {% url 'request_card' o.request_type o.id as row_href %}
+
+            <tr data-href="{{ row_href }}">
+                <td class="text-center">{{ o.id }}</td>
+                <td>{{ o.declarant }}</td>
+                <td class="text-center">{{ o.created_at|date:"d.m.Y H:i" }}</td>
+                <td class="text-center">{{ o.status_display }}</td>
+                <td class="text-center">
+                    {% if o.request_type == "grant"  %}Предоставление{% endif %}
+                    {% if o.request_type == "change" %}Изменение{% endif %}
+                    {% if o.request_type == "block"  %}Блокировка{% endif %}
+                    {% if o.request_type == "general" %}Общая заявка{% endif %}
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="4" class="text-center text-muted">Заявок не найдено</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{% url 'home' %}" class="btn btn-link">← На главное меню</a>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("tr[data-href]").forEach(row => {
+        row.addEventListener("click", () => window.location = row.dataset.href);
+    });
+});
+</script>
+</body>
+</html>
+

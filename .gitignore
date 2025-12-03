@@ -1,0 +1,40 @@
+﻿# Virtual Environment
+.venv/
+venv/
+env/
+
+# Database
+*.sqlite3
+db.sqlite3
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# IDE
+.idea/
+.vscode/
+
+# Environment
+.env
+*.env
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Your files
+placeholder.pdf
+
+
+# Django
+/media/
+/staticfiles/
+/local_settings.py
+documents/
